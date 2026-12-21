@@ -11,6 +11,7 @@
 | Coroutines | Use structured concurrency. Inject dispatchers and externally owned scopes. Never use `GlobalScope`. |
 | Secrets | Load credentials from the environment or a secret manager. Keep them out of plans, code, commits, logs, prompts and fixtures. |
 | Testing | Derive examples and properties from agreed behaviour. Keep generated tests bounded and reproducible. |
+| Unit tests | Give each business logic class its own same-package `ClassNameTest.kt` and test its behaviour directly. Group integration tests by behaviour across classes. |
 | Integrity | Never bypass hooks, weaken tests or relax quality gates. |
 
 ## Working branch

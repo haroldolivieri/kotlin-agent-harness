@@ -50,6 +50,7 @@ After verification, link each criterion to passing tests and each planned depend
 
 - Use JUnit Jupiter and prefer `kotlin.test` assertions. Name tests and parameterized cases `Given … When … Then …`. Separate setup, action and assertions with `// Given`, `// When` and `// Then`.
 - Assert observable behaviour through public contracts. Derive expectations independently.
-- Isolate decisions in unit tests. Exercise real collaborators in integration tests. Use fakes, stubs or Mockito at boundaries. Never mock the subject. Verify interactions only when part of the contract.
+- Give each business logic class a same-package `ClassNameTest.kt` with a matching test class. Exercise its decisions directly, including relevant boundaries and failures.
+- Group integration tests by behaviour across real collaborators. Use fakes, stubs or Mockito at boundaries. Never mock the subject. Verify interactions only when part of the contract.
 - In both suites test at least two orders of the same inputs, calls or events. Name each permutation and assert the expected result for that order. Enumerate small sets and sample larger ones deterministically.
 - Reset fixtures, control time and randomness, and avoid live services and sleeps. For coroutines use `runTest` with a shared `testScheduler` and `backgroundScope` for long-lived work.

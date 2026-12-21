@@ -58,6 +58,10 @@ Both JUnit suites include [Kotest Property](https://kotest.io/docs/proptest/prop
 
 Gradle defaults to **100 iterations** and **seed 42** for local checks and CI. Kotest shrinks failing inputs and reports the seed. The harness disables saved failure seeds so a previous run cannot change the next one. Replay the failure, then keep the smallest confirmed example as a regression test alongside the property.
 
+## Test organisation
+
+[AGENTS.md](AGENTS.md) and the [Kotlin TDD skill](.agents/skills/kotlin-tdd/SKILL.md) guide Codex to give each business logic class a dedicated unit test in the same package. For example, `PriceTest.kt` tests `Price` directly. Integration tests group related behaviour, so `CheckoutTest.kt` can cover pricing, discounts and payment together. Gradle leaves this convention to code review.
+
 ## What gets checked
 
 ```sh
