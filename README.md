@@ -8,37 +8,38 @@ A Kotlin/JVM template for AI-assisted development, currently focused on Codex. Y
 
 ## Start here
 
-Create a repository from this template or clone it. Use **JDK 21** and run these commands from the repository root on macOS or Linux, including WSL. The Git hooks support x64 and ARM64 and use Bash, curl and tar.
+Clone the repository and run the following commands from its root. Use **JDK 21**, Git, Bash, curl and tar on macOS or Linux (including WSL), on x64 or ARM64. The Codex Stop hook also needs Python 3.
 
 ```sh
 ./gradlew check run
 .githooks/betterleaks install
 git config --local core.hooksPath .githooks
+git hook run pre-commit
 ```
 
-The first run downloads Gradle and dependencies, checks the starter and prints `Hello, Kotlin!`. The installer verifies [Betterleaks 2.0.3](https://github.com/betterleaks/betterleaks/releases/tag/v2.0.3) and stores it in the shared Git directory. If you already use custom hooks, review your hooks path before changing it.
+The first run needs network access and prints `Hello, Kotlin!`. If you already use custom Git hooks, check your hooks path before changing it. The [Betterleaks installer](.githooks/betterleaks) verifies the pinned 2.0.3 binary and stores it in the shared Git directory. Run this setup once per clone.
 
-Open the repository in Codex. Review [AGENTS.md](AGENTS.md) and enable the [Stop hook](.codex/hooks.json) through `/hooks` with Python 3 installed.
+Open the repository in Codex, review [AGENTS.md](AGENTS.md) and enable the [Stop hook](.codex/hooks.json) through `/hooks`.
 
-## Git worktrees
+## Plan a feature
 
-The harness supports Git worktrees by default. Codex starts each feature or fix in a dedicated worktree based on `main` and reuses it for follow-up changes. Run the setup above once per clone. All linked worktrees share the Git hooks configuration and Betterleaks installation.
+> Accept order quantities from 1 to 10 inclusive. Reject invalid orders locally. Send valid orders to the supplier and confirm each only after acceptance. Show me the scenarios before coding.
 
-## Publishing
+The harness supports Git worktrees by default. Codex creates a worktree from the latest `main` for each feature or fix and reuses it for follow-ups. Linked worktrees share the hook configuration and scanner.
 
-With your approval, Codex pushes the working branch, opens or updates its pull request and reports CI results. It never pushes directly to `main`, enables auto-merge or adds a PR to a merge queue.
+Plan in chat or provide a `PLAN.md`. Codex records the agreed scope, numbered criteria, dependencies and design decisions in the **feature worktree**. Git ignores the root `PLAN.md`, so it stays local to that checkout. If you wrote a plan elsewhere, point Codex to it.
 
-**Only a human may merge a pull request**, and only after CI passes. Releases require your approval and use commits already merged into `main`.
+The [Kotlin TDD skill](.agents/skills/kotlin-tdd/SKILL.md) asks for one compact review. For the example above, you might see these rows.
 
-## Try a feature
+| AC | Given | When | Then |
+| --- | --- | --- | --- |
+| AC1 · Unit | Quantities 0 through 11 | Validate in ascending and descending order | Accept exactly 1–10 in both orders |
+| AC2 · Integration | Supplier accepts 5 and declines 6 | Submit 5 then 6, and 6 then 5 | Send both quantities once per run and confirm only 5 |
+| AC1 · Integration | Invalid quantity | Submit 0 | Reject locally without contacting the supplier |
 
-> Accept order quantities from 1 to 10 inclusive. Reject other values and explain the valid range. Show me the Given/When/Then scenarios before coding.
+After approval, Codex writes the tests, checks the expected failures, implements the plan and refactors. Integration tests exercise the real application path with a controlled substitute for the external service. Changes to agreed behaviour, contracts or design come back for approval.
 
-Plan in chat or start with `PLAN.md` at the worktree root. Codex keeps the agreed criteria and decisions there. Git ignores this file by default, so each worktree has its own plan.
-
-The [Kotlin TDD skill](.agents/skills/kotlin-tdd/SKILL.md) links each criterion to a short Given/When/Then table for approval. Each planned integration or dependency gets integration coverage through the application. For example, if an order goes to a supplier, exercise the real client against a local stub and verify both acceptance and rejection.
-
-Before committing, Codex checks the implementation against the plan and records the tests for each criterion and integration in `PLAN.md`. Gradle checks the build, tests and coverage. Codex reviews whether the evidence supports the agreed behaviour.
+Before committing, Codex records test references and design decisions in `PLAN.md`. You get a short summary with any gaps. Gradle verifies the build and the tests. Codex reviews whether those tests cover the plan.
 
 ## Property-based testing and fuzz testing
 
@@ -55,13 +56,23 @@ Gradle defaults to **100 iterations** and **seed 42** for local checks and CI. K
 ./gradlew --offline check  # Full verification with cached dependencies
 ```
 
-Gradle treats compiler warnings as errors and runs ktlint and detekt. The untouched [starter](src/main/kotlin/Main.kt) has no tests, so the first check reports that tests and coverage have not run. Once you change the starter or add Kotlin or Java sources, both JUnit suites must run without failures or skips. JaCoCo requires **80% combined line coverage**. See `build/reports/jacoco/test/html/index.html` for missed lines.
+Gradle treats Kotlin compiler warnings as errors and runs [ktlint](.editorconfig) and [detekt](detekt.yml). The unchanged [starter](src/main/kotlin/Main.kt) can pass with no tests or coverage. That check alone does not qualify for an autonomous commit. After you change it or add Kotlin or Java files under `src/`, both JUnit suites must run without failures or skips. JaCoCo requires **80% combined line coverage**. See `build/reports/jacoco/test/html/index.html` for missed lines.
 
-Run `./gradlew check` online when adding the first tests or changing dependencies so the offline checks have everything they need.
+Run `./gradlew check` online when you add your first tests or change dependencies to populate the offline cache.
 
-- **Codex** checks changed build inputs offline at the end of a turn and allows one correction pass. Empty suites never qualify for an autonomous commit.
-- **Git** runs [pre-commit](.githooks/pre-commit) on the staged snapshot. It verifies the scanner checksum, scans added text for credentials, then runs Gradle offline. Betterleaks uses embedded rules with a clean environment and no online validation. macOS also blocks scanner network access at the OS level. Keep secrets outside the repository even when scans pass.
-- **GitHub Actions** runs [CI](.github/workflows/ci.yml) on pushes and pull requests. It scans Git history, validates the Gradle wrapper and runs `./gradlew check`.
+| Check | What it verifies |
+| --- | --- |
+| [Codex Stop hook](.codex/check.py) | Runs Gradle offline when build inputs change. A failed check prompts one retry, then a warning. After a successful check, plan-only edits skip the build. |
+| [Git pre-commit](.githooks/pre-commit) | Verifies the scanner checksum, scans staged additions for credentials and runs Gradle offline on a clean copy of the index. |
+| [GitHub Actions](.github/workflows/ci.yml) | Scans Git history, validates the wrapper and runs Gradle on pushes and pull requests. CI cannot read the local plan. |
+
+Betterleaks uses embedded rules with a clean environment and no online validation. macOS also blocks scanner network access at the OS level. Keep credentials out of files, prompts and logs.
+
+## Publishing
+
+With your approval, Codex pushes the working branch, opens or updates a PR against `main` and reports CI results. The PR summarises the verification without publishing your local plan.
+
+**Only a human may merge**, after CI passes. Codex never pushes directly to `main`, enables auto-merge or queues a PR. This is an agent rule. Configure branch protection separately for server-side enforcement. Tags and releases require explicit approval and a commit already merged into `main`.
 
 ## License
 

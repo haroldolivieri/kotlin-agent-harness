@@ -9,36 +9,31 @@
 | Type safety | Never use `!!`. Match sealed types exhaustively without `else`. |
 | Global state | Never introduce mutable global state. |
 | Coroutines | Use structured concurrency. Inject dispatchers and externally owned scopes. Never use `GlobalScope`. |
-| Secrets | Load credentials from the environment or a secret manager. Never expose them in code, commits, logs, prompts or fixtures. |
+| Secrets | Load credentials from the environment or a secret manager. Keep them out of plans, code, commits, logs, prompts and fixtures. |
 | Testing | Derive examples and properties from agreed behaviour. Keep generated tests bounded and reproducible. |
 | Integrity | Never bypass hooks, weaken tests or relax quality gates. |
 
 ## Workspace isolation
 
-- Start each feature or bug fix in a dedicated Git worktree based on the latest `main`. Never implement it directly on `main`.
-- Use a descriptive `feature/` or `fix/` branch. Reuse its worktree when continuing the same change.
-- Verify the pre-commit hook with `git hook run pre-commit` before development.
-- Keep the worktree until the change is merged or explicitly discarded.
+- Start each feature or bug fix in a dedicated worktree on a `feature/` or `fix/` branch from the latest `main`. Reuse it for follow-ups. Never implement directly on `main`.
+- Run `git hook run pre-commit` before development. Keep the worktree until the change is merged or explicitly discarded.
 
 ## Development
 
-Follow [kotlin-tdd](.agents/skills/kotlin-tdd/SKILL.md) for every feature, behaviour change and bug fix.
-Use the worktree’s `PLAN.md` to carry agreed decisions from planning into TDD. Obtain explicit user approval of the examples and properties before writing tests or production code.
+- Follow [kotlin-tdd](.agents/skills/kotlin-tdd/SKILL.md) for Kotlin features, behaviour changes and fixes. Carry the agreed plan from chat or a user-supplied file into the feature worktree’s root `PLAN.md`. Preserve existing decisions and resolve conflicts with the user.
+- Obtain explicit approval of the examples and properties before writing tests or production code. Then write tests, implement, refactor and verify without another prompt. Seek fresh approval for changes to agreed behaviour, contracts or design.
+- Before committing, link each criterion to passing tests and each planned dependency or integration to a passing integration test through the application. Record design review separately in `PLAN.md`. Resolve gaps or stop and identify the missing evidence.
 
 ## Git
 
-- Commit each completed, verified change locally without further approval.
-- Require passing quality gates and both test suites to run without failures or skips. Empty suites do not qualify.
-- Verify every approved criterion and require passing integration tests for each planned integration and dependency before committing.
-- Stage only relevant changes, review the staged diff and use Conventional Commits.
-- Correct in-scope commit failures automatically. Recheck after each fix. Stop after two unsuccessful attempts.
-- Report the commit hash and summary.
+- Commit each completed, verified change locally without further approval. Require passing quality gates and both suites to run without failures or skips. Empty suites do not qualify.
+- Stage only relevant changes, review the staged diff and use Conventional Commits. Keep the root `PLAN.md` local.
+- Correct in-scope commit failures and recheck after each fix. Stop after two unsuccessful attempts. Report the commit hash and summary.
 - Require explicit approval before amending, rebasing or otherwise rewriting history.
 
 ## Publishing
 
-- Publish every change through a pull request into `main`. Never push directly to `main`.
-- With explicit approval to publish, push the working branch and open or update its pull request. Share the PR link.
-- Report CI results and leave the PR open for a human to merge after CI passes.
+- Publish through a PR into `main` only with explicit approval. Push the working branch, open or update its PR and share the link. Never push directly to `main`.
+- Summarise verification in the PR using shareable test references. Omit private planning details and local paths. Report CI results and leave the PR open for a human to merge after CI passes.
 - Never merge a PR, enable auto-merge or add a PR to a merge queue, even with approval.
 - Create tags and releases only with explicit approval and only from commits merged into `main`.
