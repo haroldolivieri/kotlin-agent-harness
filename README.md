@@ -1,10 +1,20 @@
 # Kotlin Agent Harness
 
-A Kotlin/JVM template for AI-assisted development, currently focused on Codex. You approve the requirements and expected behaviour. Codex writes the tests, implements the change, runs deterministic checks and commits locally. You decide when to open a pull request.
+A Kotlin/JVM template for AI-assisted development, currently focused on Codex. By default, Codex implements your request directly, runs deterministic checks and commits verified changes locally. You decide when to publish.
 
-## How the harness works
+## Optional skills
 
-![The user describes a request. The Plan and TDD skills present a plan and scenarios for approval. Codex writes tests, implements the specs and refactors. Verification and staged checks precede the local commit. Failures return to diagnosis and correction.](docs/kotlin-agent-harness.svg)
+Request either skill by name. A normal coding request uses neither.
+
+| Request | What happens |
+| --- | --- |
+| `$plan` | Work through requirements and save a local Markdown brief. |
+| `$kotlin-tdd` | Review scenarios before Codex writes tests and implements the change. |
+| `$plan` and `$kotlin-tdd` | Plan first, then review the plan and scenarios together for one approval. |
+
+The diagram shows the combined workflow. The same Gradle and Git checks apply to direct coding requests.
+
+![When both skills are requested, the user approves the plan and scenarios together. Codex writes tests, implements the specs and refactors. Verification and staged checks precede the local commit.](docs/kotlin-agent-harness.svg)
 
 ## Start here
 
@@ -21,15 +31,15 @@ The first run needs network access and prints `Hello, Kotlin!`. If you already u
 
 Open the repository in Codex, review [AGENTS.md](AGENTS.md) and enable the [Stop hook](.codex/hooks.json) through `/hooks`.
 
-## Plan a feature
+## Example using both skills
 
-> `$plan` Use `order-validation-plan.md` in this worktree as the Markdown brief. Accept order quantities from 1 to 10 inclusive. Reject invalid orders locally. Send valid orders to the supplier and confirm each only after acceptance. Show me the scenarios before coding.
+> `$plan` `$kotlin-tdd` Use `order-validation-plan.md` in this worktree as the Markdown brief. Accept order quantities from 1 to 10 inclusive. Reject invalid orders locally. Send valid orders to the supplier and confirm each only after acceptance. Show me the scenarios before coding.
 
 The harness supports Git worktrees by default. Codex creates a worktree from the latest `main` for each feature or fix and reuses it for follow-ups. Linked worktrees share the hook configuration and scanner.
 
-Use the bundled `$plan` skill where available or plan in chat. Each feature gets a Git-ignored `<feature>-plan.md` in its worktree root. The [Kotlin TDD skill](.agents/skills/kotlin-tdd/SKILL.md) uses the same file for scenarios, approval and test evidence. To resume in a new chat, open that worktree and run `$kotlin-tdd`. If several plans exist, name the one to use.
+The bundled Plan skill and the [Kotlin TDD skill](.agents/skills/kotlin-tdd/SKILL.md) share a Git-ignored `<feature>-plan.md` at the worktree root. To resume TDD in a new chat, name the plan with `$kotlin-tdd order-validation-plan.md`.
 
-When the plan is ready, Codex presents the summary and scenarios together for one approval. For the order example, the review might look like this.
+For the order example, the combined review might look like this.
 
 | AC | Given | When | Then |
 | --- | --- | --- | --- |

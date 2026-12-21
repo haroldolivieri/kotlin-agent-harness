@@ -18,18 +18,18 @@
 - Start each feature or bug fix in a dedicated worktree on a `feature/` or `fix/` branch from the latest `main`. Reuse it for follow-ups. Never implement directly on `main`.
 - Run `git hook run pre-commit` before development. Keep the worktree until the change is merged or explicitly discarded.
 
-## Planning
+## Skill selection
 
-- Save each agreed plan and its revisions in one Git-ignored `<feature>-plan.md` at the worktree root, even if implementation is deferred. Use a descriptive name such as `order-validation-plan.md`. With `$plan`, use this file as the Markdown brief.
-- Keep plans and approvals local to their worktree. Import another worktree’s plan only on explicit request. Resolve conflicting decisions with the user.
-- When a Kotlin feature or fix is ready for review, follow [kotlin-tdd](.agents/skills/kotlin-tdd/SKILL.md) automatically with that file, whether planning happened in chat or via `$plan`. Present the plan and scenarios together. Wait for one explicit approval to start. Honour requests to pause.
+- For a direct coding request, implement and verify the change. Skip the planning brief, scenario review and approval prompt.
+- Use each skill only when the user explicitly requests it for the task. Neither skill starts the other. A feature request, bug report or existing plan file does not activate either skill.
+- `$plan` creates or updates a Git-ignored `<feature>-plan.md` at the worktree root. Stop after planning unless the user requests further work.
+- `$kotlin-tdd` reviews scenarios and writes tests first. When both skills are requested, use the same plan and ask once for approval of the plan and scenarios before coding. Keep approvals specific to the task.
 
 ## Implementation loop
 
-- After approval, use `$kotlin-tdd` to write the tests, verify the expected failures and link the tests to the plan. Continue directly into implementation without another prompt.
-- Implement the approved behaviour and design. Rerun affected tests until green, then refactor. Run `./gradlew --offline check` after refactoring. Diagnose failures, fix and recheck until green or blocked. Never weaken the checks.
-- If behaviour, contracts or design must change, pause for approval of the affected scenarios. If blocked, report the affected criteria and missing evidence.
-- Before committing, compare the diff with the plan, including exclusions. Record passing tests per criterion, integration tests per dependency and code references for design decisions. Distinguish manual review from automated checks. Report verified criteria, integrations, suite results and measured line coverage. Never commit with unresolved gaps.
+- Implement the requested behaviour, run the relevant tests and refactor while green. Run `./gradlew --offline check` on the final changes. Diagnose failures, fix and recheck until green or blocked.
+- If working from an agreed plan, verify the diff against its criteria, design and exclusions. Flag deviations before changing the agreement. For TDD, follow the skill’s approval and evidence rules.
+- Report verified results and any blockers. Never commit with unresolved gaps.
 
 ## Git
 

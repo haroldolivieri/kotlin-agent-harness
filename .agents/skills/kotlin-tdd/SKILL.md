@@ -1,9 +1,11 @@
 ---
 name: kotlin-tdd
-description: Use for Kotlin features, behaviour changes and bug fixes. Review a feature plan, get approval and write failing tests before handing off to native Codex. Skip for discussion, code review and documentation alone.
+description: Use only when the user explicitly requests Kotlin TDD or $kotlin-tdd. Review scenarios, confirm failing tests and continue with native Codex.
 ---
 
 ## Plan and review
+
+Work directly from the request or selected plan. Do not invoke `$plan` unless the user also requests it.
 
 Locate the active worktree with `git rev-parse --show-toplevel`. Use the plan selected for this task. When resuming without a filename, check the root for `*-plan.md` and legacy `PLAN.md`. Use the only matching plan if it fits the task. If several match or the scope differs, ask which to use. Never assume another feature’s approval.
 
@@ -33,6 +35,8 @@ Map every criterion to a row and every planned integration or dependency to an i
 Exercise each planned dependency through the public operation that uses it. Keep the actual wiring, client or adapter, mapping and business decisions in the test. Use real local collaborators where practical. Substitute only the external boundary with a controlled fake, stub or mock.
 
 Assert the agreed exchange and its observable effect, including relevant failure handling. Check that bypassing the dependency or breaking its contract would fail the test. A mock of the integration itself or a dependency declaration alone cannot demonstrate coverage.
+
+Before committing, link each criterion to passing tests and each planned dependency to a passing integration test. Record design decisions with code references separately from automated evidence. Report verified criteria, integrations, suite results and measured coverage. Identify any missing evidence.
 
 ## Property-based testing and fuzz testing
 
