@@ -18,9 +18,14 @@
 - Start each feature or bug fix in a dedicated worktree on a `feature/` or `fix/` branch from the latest `main`. Reuse it for follow-ups. Never implement directly on `main`.
 - Run `git hook run pre-commit` before development. Keep the worktree until the change is merged or explicitly discarded.
 
+## Planning
+
+- As soon as you and the user agree on a plan in conversation, create or update `PLAN.md` at the worktree root. This applies to every task, even when implementation is deferred.
+- Record agreed revisions as they happen. When switching to a new worktree, carry the agreed plan there. Reconcile any user-supplied plan with existing decisions and resolve conflicts with the user.
+
 ## Development
 
-- Follow [kotlin-tdd](.agents/skills/kotlin-tdd/SKILL.md) for Kotlin features, behaviour changes and fixes. Carry the agreed plan from chat or a user-supplied file into the feature worktree’s root `PLAN.md`. Preserve existing decisions and resolve conflicts with the user.
+- Follow [kotlin-tdd](.agents/skills/kotlin-tdd/SKILL.md) for Kotlin features, behaviour changes and fixes.
 - Obtain explicit approval of the examples and properties before writing tests or production code. Then write tests, implement, refactor and verify without another prompt. Seek fresh approval for changes to agreed behaviour, contracts or design.
 - Before committing, link each criterion to passing tests and each planned dependency or integration to a passing integration test through the application. Record design review separately in `PLAN.md`. Resolve gaps or stop and identify the missing evidence.
 
