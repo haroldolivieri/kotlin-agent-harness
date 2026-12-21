@@ -12,6 +12,13 @@
 | Secrets | Load credentials from the environment or a secret manager. Never expose them in code, commits, logs, prompts or fixtures. |
 | Integrity | Never bypass hooks, weaken tests or relax quality gates. |
 
+## Workspace isolation
+
+- Start each feature or bug fix in a dedicated Git worktree based on the latest `main`. Never implement it directly on `main`.
+- Use a descriptive `feature/` or `fix/` branch. Reuse its worktree when continuing the same change.
+- Verify the pre-commit hook with `git hook run pre-commit` before development.
+- Keep the worktree until the change is merged or explicitly discarded.
+
 ## Development
 
 Follow [kotlin-tdd](.agents/skills/kotlin-tdd/SKILL.md) for every feature, behaviour change and bug fix.
