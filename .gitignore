@@ -16,3 +16,6 @@ secrets/
 *.pfx
 *.jks
 *.keystore
+
+# Worktree-local feature plan
+/PLAN.md

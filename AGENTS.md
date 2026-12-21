@@ -23,12 +23,13 @@
 ## Development
 
 Follow [kotlin-tdd](.agents/skills/kotlin-tdd/SKILL.md) for every feature, behaviour change and bug fix.
-Obtain explicit approval of the examples and properties before writing tests or production code.
+Use the worktree’s `PLAN.md` to carry agreed decisions from planning into TDD. Obtain explicit user approval of the examples and properties before writing tests or production code.
 
 ## Git
 
 - Commit each completed, verified change locally without further approval.
 - Require passing quality gates and both test suites to run without failures or skips. Empty suites do not qualify.
+- Verify every approved criterion and require passing integration tests for each planned integration and dependency before committing.
 - Stage only relevant changes, review the staged diff and use Conventional Commits.
 - Correct in-scope commit failures automatically. Recheck after each fix. Stop after two unsuccessful attempts.
 - Report the commit hash and summary.

@@ -34,7 +34,11 @@ With your approval, Codex pushes the working branch, opens or updates its pull r
 
 > Accept order quantities from 1 to 10 inclusive. Reject other values and explain the valid range. Show me the Given/When/Then scenarios before coding.
 
-The [Kotlin TDD skill](.agents/skills/kotlin-tdd/SKILL.md) presents examples and properties for review. Check all ten valid quantities directly. For a text field, agree on a rule such as “inserting a letter between two digits always produces a range error” before generating inputs. After approval, Codex writes unit and integration tests, checks that they fail for the expected reason, then implements and refactors.
+Plan in chat or start with `PLAN.md` at the worktree root. Codex keeps the agreed criteria and decisions there. Git ignores this file by default, so each worktree has its own plan.
+
+The [Kotlin TDD skill](.agents/skills/kotlin-tdd/SKILL.md) links each criterion to a short Given/When/Then table for approval. Each planned integration or dependency gets integration coverage through the application. For example, if an order goes to a supplier, exercise the real client against a local stub and verify both acceptance and rejection.
+
+Before committing, Codex checks the implementation against the plan and records the tests for each criterion and integration in `PLAN.md`. Gradle checks the build, tests and coverage. Codex reviews whether the evidence supports the agreed behaviour.
 
 ## Property-based testing and fuzz testing
 

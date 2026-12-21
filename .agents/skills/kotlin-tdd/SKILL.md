@@ -1,23 +1,41 @@
 ---
 name: kotlin-tdd
-description: Use for Kotlin features, behaviour changes and bug fixes. Turn acceptance criteria into reviewable examples and properties, then write failing tests before implementation. Skip for discussion, code review and documentation alone.
+description: Use for Kotlin features, behaviour changes and bug fixes. Trace the agreed plan through scenario approval, failing tests, implementation and verification. Skip for discussion, code review and documentation alone.
 ---
 
-## Review before editing
+## Plan and review
 
-Map the acceptance criteria to happy paths, failures, boundaries and permutations. Include the reproducing case for a bug fix. Group inputs that share an outcome and preserve every distinct behaviour.
+Read `PLAN.md` at the worktree root. If missing, create it from the user's request and planning conversation. Reconcile it with the latest user decisions. Keep the goal, numbered acceptance criteria (AC1, AC2…), agreed contracts, dependencies, integrations, design decisions and exclusions. Omit irrelevant sections and secrets. Flag conflicts and assumptions that change outcomes. Never silently rewrite the plan to fit the code.
 
-Default to one short Given / When / Then table, typically 3–5 rows. Use concrete examples. Include a property as a row when it adds coverage, with the generated domain under Given and the invariant under Then. Skip separate lists of criteria, suite details and inapplicable cases.
+Show one compact table, typically 3–5 rows. Group equivalent cases while covering each distinct success, failure, boundary and permutation. Include a reproducing case for fixes. For a property, put the generated domain under Given and the invariant under Then.
 
-Flag only assumptions that change the outcome. For larger requests, review one coherent slice at a time. Expand on request.
+| AC | Given | When | Then |
+| --- | --- | --- | --- |
+| AC1 · Unit | Concrete input | Action | Observable outcome |
+| AC2 · Integration | Named dependency and response | Public operation | Observable result or side effect |
 
-**Ask once for explicit approval of the proposed behaviour and wait before writing tests or production code.** On feedback, show only the affected rows. Obtain fresh approval for changed behaviour.
+Map every criterion to a row and every planned integration or dependency to an integration row. Include relevant success and failure paths. If a dependency has no clear role, clarify it before approval. For larger plans, review one coherent slice at a time and keep pending criteria visible.
+
+**Ask once for explicit approval before writing tests or production code.** If a requirement, contract or design decision changes, show only the affected rows and wait for renewed approval. Record the agreed changes in the plan.
 
 ## After approval
 
-1. **Red.** Write the approved examples and properties first. Run the relevant suites with `./gradlew test integrationTest --continue`. Confirm failures reflect missing behaviour. Treat passing cases as existing coverage. Resolve setup errors separately. If a missing API prevents compilation, add only the signature and a failing stub after writing the tests, then rerun.
-2. **Green.** Implement the smallest change for each failing behaviour. Rerun the affected tests until all approved cases pass.
-3. **Refactor.** Simplify while green. Run `./gradlew --offline check` and summarise passing checks in one line. Detail failures, gaps and skipped checks.
+1. **Red.** Write the approved examples and properties first. Derive assertions from the plan independently of implementation. Run `./gradlew test integrationTest --continue`. Confirm failures reflect missing behaviour. Check already passing cases for real coverage. Resolve setup errors separately. If a missing API blocks compilation, add only its signature and a failing stub, then rerun.
+2. **Green.** Implement the smallest change that satisfies the approved behaviour, contracts and design. Rerun the affected tests.
+3. **Refactor.** Simplify while green. Run `./gradlew --offline check` on the final changes.
+
+## Integration evidence
+
+Exercise each planned dependency through the public operation that uses it. Keep the actual wiring, client or adapter, mapping and business decisions in the test. Use real local collaborators where practical. Substitute only the external boundary with a controlled fake, stub or mock.
+
+Assert the agreed exchange and its observable effect, including relevant failure handling. Check that bypassing the dependency or breaking its contract would fail the test. A mock of the integration itself or a dependency declaration alone cannot demonstrate coverage.
+
+## Before committing
+
+- Reread `PLAN.md`. Compare the final diff with the agreed decisions and exclusions. Match each criterion to passing assertions and each dependency to passing integration tests. Check test reports for failures, skips and empty suites.
+- Fix gaps and rerun verification. If blocked, report the affected IDs and missing evidence. Do not commit or claim completion with unverified criteria, missing integrations or unapproved deviations.
+- Record evidence in `PLAN.md` by criterion ID. Link each dependency to its integration test and each design decision to the relevant code. Label manual review separately from automated checks.
+- Summarise verified/total criteria and integrations, actual suite results and measured line coverage in one line. Link the evidence and list only gaps, deviations or pending work. Never infer plan compliance from a green build alone.
 
 ## Property-based testing and fuzz testing
 
