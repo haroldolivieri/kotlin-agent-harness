@@ -26,7 +26,9 @@ The harness supports Git worktrees by default. Codex starts each feature or fix 
 
 ## Publishing
 
-Every change goes through a pull request. With your approval, Codex pushes the working branch and opens or updates its pull request against `main`. Codex never pushes directly to `main`. Merging requires passing CI and your approval. Releases require your approval and use commits already merged into `main`.
+With your approval, Codex pushes the working branch, opens or updates its pull request and reports CI results. It never pushes directly to `main`, enables auto-merge or adds a PR to a merge queue.
+
+**Only a human may merge a pull request**, and only after CI passes. Releases require your approval and use commits already merged into `main`.
 
 ## Try a feature
 

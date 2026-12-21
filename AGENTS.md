@@ -37,5 +37,6 @@ Obtain explicit approval of the proposed scenarios before writing tests or produ
 
 - Publish every change through a pull request into `main`. Never push directly to `main`.
 - With explicit approval to publish, push the working branch and open or update its pull request. Share the PR link.
-- Wait for CI to pass and obtain explicit approval before merging. Publishing a PR does not authorise a merge or release.
+- Report CI results and leave the PR open for a human to merge after CI passes.
+- Never merge a PR, enable auto-merge or add a PR to a merge queue, even with approval.
 - Create tags and releases only with explicit approval and only from commits merged into `main`.
