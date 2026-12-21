@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+snapshots=$(mktemp -d)
+trap 'rm -rf -- "$snapshots"' EXIT
+
+# Verify each distinct branch or tag tip, independent of local edits.
+while read -r local_ref local_oid _ _; do
+  [[ "$local_oid" =~ ^0+$ ]] && continue # Ref deletion
+  tip=$(git rev-parse --verify "$local_oid^{commit}")
+  snapshot="$snapshots/$tip"
+  [[ -d "$snapshot" ]] && continue
+
+  echo "Running Gradle checks for $local_ref"
+  mkdir "$snapshot"
+  git archive --format=tar "$tip" | tar -xf - -C "$snapshot"
+  (
+    cd "$snapshot"
+    unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+    ./gradlew --offline check
+  ) </dev/null
+done
