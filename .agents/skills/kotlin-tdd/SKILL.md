@@ -5,7 +5,9 @@ description: Use for Kotlin features, behaviour changes and bug fixes. Trace the
 
 ## Plan and review
 
-Read `PLAN.md` at the worktree root. If missing, create it from the user's request and planning conversation. Reconcile it with the latest user decisions. Keep the goal, numbered acceptance criteria (AC1, AC2…), agreed contracts, dependencies, integrations, design decisions and exclusions. Omit irrelevant sections and secrets. Flag conflicts and assumptions that change outcomes. Never silently rewrite the plan to fit the code.
+Use `git rev-parse --show-toplevel` to locate the active worktree. Read and update only its root `PLAN.md` for scenarios, approvals and evidence. If the plan is missing, create it from this task’s agreed requirements. Ask for them if unclear. Never infer scope or approval from a different worktree.
+
+Reconcile this plan with the latest user decisions for this task. Keep the goal, numbered acceptance criteria (AC1, AC2…), agreed contracts, dependencies, integrations, design decisions and exclusions. Omit irrelevant sections and secrets. Flag conflicts and assumptions that change outcomes. Never silently rewrite the plan to fit the code.
 
 Show one compact table, typically 3–5 rows. Group equivalent cases while covering each distinct success, failure, boundary and permutation. Include a reproducing case for fixes. For a property, put the generated domain under Given and the invariant under Then.
 

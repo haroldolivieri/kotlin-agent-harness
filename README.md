@@ -27,7 +27,7 @@ Open the repository in Codex, review [AGENTS.md](AGENTS.md) and enable the [Stop
 
 The harness supports Git worktrees by default. Codex creates a worktree from the latest `main` for each feature or fix and reuses it for follow-ups. Linked worktrees share the hook configuration and scanner.
 
-Plan in chat or provide a `PLAN.md`. Codex records the agreed scope, numbered criteria, dependencies and design decisions in the **feature worktree**. Git ignores the root `PLAN.md`, so it stays local to that checkout. If you wrote a plan elsewhere, point Codex to it.
+Each worktree has its own Git-ignored `PLAN.md` at the root. Write it yourself or agree on a plan in chat and Codex will save it there. Open the feature worktree in Codex and run `$kotlin-tdd` to review its scenarios. You can do this in separate worktrees without sharing plans or approvals.
 
 The [Kotlin TDD skill](.agents/skills/kotlin-tdd/SKILL.md) asks for one compact review. For the example above, you might see these rows.
 

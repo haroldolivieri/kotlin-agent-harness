@@ -21,7 +21,7 @@
 ## Planning
 
 - As soon as you and the user agree on a plan in conversation, create or update `PLAN.md` at the worktree root. This applies to every task, even when implementation is deferred.
-- Record agreed revisions as they happen. When switching to a new worktree, carry the agreed plan there. Reconcile any user-supplied plan with existing decisions and resolve conflicts with the user.
+- Record agreed revisions as they happen. Keep each worktree’s plan independent. Reuse the current feature worktree for TDD. Only import another worktree’s plan when the user explicitly requests it. Resolve conflicting decisions with the user.
 
 ## Development
 
