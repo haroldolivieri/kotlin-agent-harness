@@ -42,6 +42,8 @@ testing {
             useJUnitJupiter("5.11.4")
             dependencies {
                 implementation("org.jetbrains.kotlin:kotlin-test:2.3.21")
+                implementation("io.kotest:kotest-property:6.3.0")
+                implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
             }
         }
     }
@@ -54,6 +56,9 @@ jacoco {
 val suites = tasks.withType<Test>()
 suites.configureEach {
     systemProperty("user.timezone", "UTC")
+    systemProperty("kotest.proptest.default.seed", "42")
+    systemProperty("kotest.proptest.default.iteration.count", "100")
+    systemProperty("kotest.proptest.seed.write-failed", "false")
     addTestListener(
         object : TestListener {
             override fun afterSuite(

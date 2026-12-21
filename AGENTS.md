@@ -10,6 +10,7 @@
 | Global state | Never introduce mutable global state. |
 | Coroutines | Use structured concurrency. Inject dispatchers and externally owned scopes. Never use `GlobalScope`. |
 | Secrets | Load credentials from the environment or a secret manager. Never expose them in code, commits, logs, prompts or fixtures. |
+| Testing | Derive examples and properties from agreed behaviour. Keep generated tests bounded and reproducible. |
 | Integrity | Never bypass hooks, weaken tests or relax quality gates. |
 
 ## Workspace isolation
@@ -22,7 +23,7 @@
 ## Development
 
 Follow [kotlin-tdd](.agents/skills/kotlin-tdd/SKILL.md) for every feature, behaviour change and bug fix.
-Obtain explicit approval of the proposed scenarios before writing tests or production code.
+Obtain explicit approval of the examples and properties before writing tests or production code.
 
 ## Git
 

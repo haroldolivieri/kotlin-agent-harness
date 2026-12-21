@@ -4,7 +4,7 @@ A Kotlin/JVM template for AI-assisted development, currently focused on Codex. Y
 
 ## How the harness works
 
-![You approve the pseudotests. The LLM implements the change, verifies it and commits locally. A blocked commit returns to diagnosis, correction and verification.](docs/kotlin-agent-harness.svg)
+![You approve examples and properties. The LLM writes tests and implements the change. Checks include property-based testing and fuzz testing before a local commit. A blocked commit returns to diagnosis, correction and verification.](docs/kotlin-agent-harness.svg)
 
 ## Start here
 
@@ -34,7 +34,13 @@ With your approval, Codex pushes the working branch, opens or updates its pull r
 
 > Accept order quantities from 1 to 10 inclusive. Reject other values and explain the valid range. Show me the Given/When/Then scenarios before coding.
 
-The [Kotlin TDD skill](.agents/skills/kotlin-tdd/SKILL.md) turns the criteria into a table for review. For this example, look for an ordinary quantity, both limits, values just outside the range and repeated requests in different orders. After approval, Codex writes unit and integration tests, checks that they fail for the expected reason, then implements and refactors.
+The [Kotlin TDD skill](.agents/skills/kotlin-tdd/SKILL.md) presents examples and properties for review. Check all ten valid quantities directly. For a text field, agree on a rule such as “inserting a letter between two digits always produces a range error” before generating inputs. After approval, Codex writes unit and integration tests, checks that they fail for the expected reason, then implements and refactors.
+
+## Property-based testing and fuzz testing
+
+Both JUnit suites include [Kotest Property](https://kotest.io/docs/proptest/property-based-testing.html) and `kotlinx-coroutines-test`. Use `checkAll` inside `runTest` to check a rule across generated inputs. For lightweight fuzz testing, generate bounded malformed inputs and verify the error response. Unexpected exceptions fail the test.
+
+Gradle defaults to **100 iterations** and **seed 42** for local checks and CI. Kotest shrinks failing inputs and reports the seed. The harness disables saved failure seeds so a previous run cannot change the next one. Replay the failure, then keep the smallest confirmed example as a regression test alongside the property.
 
 ## What gets checked
 
