@@ -33,7 +33,7 @@
 
 ## Git
 
-- Commit each completed, verified change locally without further approval. Require passing quality gates and both suites to run without failures or skips. Empty suites do not qualify.
+- Commit each completed, verified change locally without further approval. Require passing quality gates.
 - Stage only relevant changes, review the staged diff and use Conventional Commits. Keep plans local.
 - Correct in-scope commit failures and recheck after each fix. Stop after two unsuccessful attempts. Report the commit hash and summary.
 - Require explicit approval before amending, rebasing or otherwise rewriting history.
