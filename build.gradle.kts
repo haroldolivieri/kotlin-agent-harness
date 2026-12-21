@@ -79,6 +79,8 @@ tasks.jacocoTestReport {
     reports.xml.required.set(true)
 }
 
+apply(from = "gradle/unit-tests.gradle.kts")
+
 // Only the untouched starter is allowed to have no tests.
 val starter = file("src/main/kotlin/Main.kt")
 val sources = fileTree("src") { include("**/*.kt", "**/*.java") }

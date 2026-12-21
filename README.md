@@ -63,11 +63,18 @@ Gradle defaults to **100 iterations** and **seed 42** for local checks and CI. K
 ```sh
 ./gradlew run              # Run the application
 ./gradlew test             # Unit tests in src/test/kotlin
+./gradlew checkUnitTests   # Unit tests and per-class verification
 ./gradlew integrationTest  # Integration tests in src/integrationTest/kotlin
 ./gradlew --offline check  # Full verification with cached dependencies
 ```
 
 Gradle treats Kotlin compiler warnings as errors and runs [ktlint](.editorconfig) and [detekt](detekt.yml). The unchanged [starter](src/main/kotlin/Main.kt) can pass with no tests or coverage. After you change it or add Kotlin or Java files under `src/`, both JUnit suites must run without failures or skips. JaCoCo reports combined line coverage without a minimum threshold. See `build/reports/jacoco/test/html/index.html` for missed lines.
+
+Give each business logic class a unit test in the same package. For example, `PriceTest.kt` contains `PriceTest` and exercises `Price` directly. One integration test such as `CheckoutTest` can cover pricing, discounts and payment together.
+
+The [per-class check](gradle/unit-tests.gradle.kts) runs during `check`. It checks the compiled test’s source filename, a matching JUnit result, a direct call to the subject and unit-only JaCoCo evidence that its logic ran. Integration coverage cannot satisfy it. Review the assertions separately to confirm the expected behaviour.
+
+Gradle checks public and internal top-level Kotlin classes and objects with executable methods, computed properties or branching constructors. Plain data holders, nested classes and top-level functions fall outside this check.
 
 Run `./gradlew check` online when you add your first tests or change dependencies to populate the offline cache.
 
