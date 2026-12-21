@@ -12,6 +12,13 @@
 | Secrets | Load credentials from the environment or a secret manager. Never expose them in code, commits, logs, prompts or fixtures. |
 | Integrity | Never bypass hooks, weaken tests or relax quality gates. |
 
+## Workspace isolation
+
+- Start each feature or bug fix in a dedicated Git worktree based on the latest `main`. Never implement it directly on `main`.
+- Use a descriptive `feature/` or `fix/` branch. Reuse its worktree when continuing the same change.
+- Verify the pre-commit hook with `git hook run pre-commit` before development.
+- Keep the worktree until the change is merged or explicitly discarded.
+
 ## Development
 
 Follow [kotlin-tdd](.agents/skills/kotlin-tdd/SKILL.md) for every feature, behaviour change and bug fix.
@@ -24,4 +31,12 @@ Obtain explicit approval of the proposed scenarios before writing tests or produ
 - Stage only relevant changes, review the staged diff and use Conventional Commits.
 - Correct in-scope commit failures automatically. Recheck after each fix. Stop after two unsuccessful attempts.
 - Report the commit hash and summary.
-- Require explicit approval before pushing, publishing, amending, rebasing or otherwise rewriting history.
+- Require explicit approval before amending, rebasing or otherwise rewriting history.
+
+## Publishing
+
+- Publish every change through a pull request into `main`. Never push directly to `main`.
+- With explicit approval to publish, push the working branch and open or update its pull request. Share the PR link.
+- Report CI results and leave the PR open for a human to merge after CI passes.
+- Never merge a PR, enable auto-merge or add a PR to a merge queue, even with approval.
+- Create tags and releases only with explicit approval and only from commits merged into `main`.

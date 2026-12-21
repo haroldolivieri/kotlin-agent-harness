@@ -1,6 +1,6 @@
 # Kotlin Agent Harness
 
-A Kotlin/JVM template for AI-assisted development, currently focused on Codex. You approve the requirements and expected behaviour. Codex writes the tests, implements the change, runs deterministic checks and commits locally. You decide when to publish.
+A Kotlin/JVM template for AI-assisted development, currently focused on Codex. You approve the requirements and expected behaviour. Codex writes the tests, implements the change, runs deterministic checks and commits locally. You decide when to open a pull request.
 
 ## How the harness works
 
@@ -16,9 +16,19 @@ Create a repository from this template or clone it. Use **JDK 21** and run these
 git config --local core.hooksPath .githooks
 ```
 
-The first run downloads Gradle and dependencies, checks the starter and prints `Hello, Kotlin!`. The installer verifies [Betterleaks 2.0.3](https://github.com/betterleaks/betterleaks/releases/tag/v2.0.3) and stores it inside the local Git directory. If you already use custom hooks, review your hooks path before changing it.
+The first run downloads Gradle and dependencies, checks the starter and prints `Hello, Kotlin!`. The installer verifies [Betterleaks 2.0.3](https://github.com/betterleaks/betterleaks/releases/tag/v2.0.3) and stores it in the shared Git directory. If you already use custom hooks, review your hooks path before changing it.
 
 Open the repository in Codex. Review [AGENTS.md](AGENTS.md) and enable the [Stop hook](.codex/hooks.json) through `/hooks` with Python 3 installed.
+
+## Git worktrees
+
+The harness supports Git worktrees by default. Codex starts each feature or fix in a dedicated worktree based on `main` and reuses it for follow-up changes. Run the setup above once per clone. All linked worktrees share the Git hooks configuration and Betterleaks installation.
+
+## Publishing
+
+With your approval, Codex pushes the working branch, opens or updates its pull request and reports CI results. It never pushes directly to `main`, enables auto-merge or adds a PR to a merge queue.
+
+**Only a human may merge a pull request**, and only after CI passes. Releases require your approval and use commits already merged into `main`.
 
 ## Try a feature
 

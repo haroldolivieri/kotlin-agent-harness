@@ -2,7 +2,7 @@
 set -euo pipefail
 
 version=2.0.3
-scanner=$(git rev-parse --git-path betterleaks)
+scanner=$(git rev-parse --git-common-dir)/betterleaks
 case "$(uname -s)-$(uname -m)" in
   Darwin-arm64) platform=darwin_arm64; sha=1da6e503b2355f256c781cbaf74ddc9afb92413acf8c6123710b77b7af324474 ;;
   Darwin-x86_64) platform=darwin_x64; sha=44f29b65d05e2c246322cbe9aa7ee6397719f9e91a3d90155387f716f1a558a5 ;;
