@@ -1,15 +1,17 @@
 ---
 name: kotlin-tdd
-description: Use for Kotlin features, behaviour changes and bug fixes. Trace the agreed plan through scenario approval, failing tests, implementation and verification. Skip for discussion, code review and documentation alone.
+description: Use for Kotlin features, behaviour changes and bug fixes. Review a feature plan, get approval and write failing tests before handing off to native Codex. Skip for discussion, code review and documentation alone.
 ---
 
 ## Plan and review
 
-Use `git rev-parse --show-toplevel` to locate the active worktree. Read and update only its root `PLAN.md` for scenarios, approvals and evidence. If the plan is missing, create it from this task’s agreed requirements. Ask for them if unclear. Never infer scope or approval from a different worktree.
+Locate the active worktree with `git rev-parse --show-toplevel`. Use the plan selected for this task. When resuming without a filename, check the root for `*-plan.md` and legacy `PLAN.md`. Use the only matching plan if it fits the task. If several match or the scope differs, ask which to use. Never assume another feature’s approval.
+
+If no plan exists, create a descriptive `<feature>-plan.md` from this task’s agreed requirements. Ask for missing requirements. Keep scenarios, approval and evidence in that same file.
 
 Reconcile this plan with the latest user decisions for this task. Keep the goal, numbered acceptance criteria (AC1, AC2…), agreed contracts, dependencies, integrations, design decisions and exclusions. Omit irrelevant sections and secrets. Flag conflicts and assumptions that change outcomes. Never silently rewrite the plan to fit the code.
 
-Show one compact table, typically 3–5 rows. Group equivalent cases while covering each distinct success, failure, boundary and permutation. Include a reproducing case for fixes. For a property, put the generated domain under Given and the invariant under Then.
+Show a short plan summary and one compact table, typically 3–5 rows. Group equivalent cases while covering each distinct success, failure, boundary and permutation. Include a reproducing case for fixes. For a property, put the generated domain under Given and the invariant under Then.
 
 | AC | Given | When | Then |
 | --- | --- | --- | --- |
@@ -18,26 +20,19 @@ Show one compact table, typically 3–5 rows. Group equivalent cases while cover
 
 Map every criterion to a row and every planned integration or dependency to an integration row. Include relevant success and failure paths. If a dependency has no clear role, clarify it before approval. For larger plans, review one coherent slice at a time and keep pending criteria visible.
 
-**Ask once for explicit approval before writing tests or production code.** If a requirement, contract or design decision changes, show only the affected rows and wait for renewed approval. Record the agreed changes in the plan.
+**Ask once to approve the plan and displayed scenarios and start implementation.** Record approval in the plan. Wait before writing tests or production code. Approval of a plan alone does not cover unseen scenarios. For changes to behaviour, contracts or design, review only the affected rows and record renewed approval.
 
-## After approval
+## Write the tests and confirm Red
 
-1. **Red.** Write the approved examples and properties first. Derive assertions from the plan independently of implementation. Run `./gradlew test integrationTest --continue`. Confirm failures reflect missing behaviour. Check already passing cases for real coverage. Resolve setup errors separately. If a missing API blocks compilation, add only its signature and a failing stub, then rerun.
-2. **Green.** Implement the smallest change that satisfies the approved behaviour, contracts and design. Rerun the affected tests.
-3. **Refactor.** Simplify while green. Run `./gradlew --offline check` on the final changes.
+1. Write approved examples and properties first. Derive assertions independently of the implementation. Link each test to its existing criterion in the plan. Preserve the original criteria.
+2. Run `./gradlew test integrationTest --continue`. Confirm new failures demonstrate missing behaviour. Inspect already passing cases for meaningful coverage. Resolve setup errors separately. If a missing API blocks compilation, add only its signature and a failing stub, then rerun.
+3. Record the observed results. Continue immediately with the [implementation loop](../../../AGENTS.md#implementation-loop) in the same worktree. Native Codex handles Green, refactoring and verification. Stop for a genuine blocker or a change to the approved plan.
 
 ## Integration evidence
 
 Exercise each planned dependency through the public operation that uses it. Keep the actual wiring, client or adapter, mapping and business decisions in the test. Use real local collaborators where practical. Substitute only the external boundary with a controlled fake, stub or mock.
 
 Assert the agreed exchange and its observable effect, including relevant failure handling. Check that bypassing the dependency or breaking its contract would fail the test. A mock of the integration itself or a dependency declaration alone cannot demonstrate coverage.
-
-## Before committing
-
-- Reread `PLAN.md`. Compare the final diff with the agreed decisions and exclusions. Match each criterion to passing assertions and each dependency to passing integration tests. Check test reports for failures, skips and empty suites.
-- Fix gaps and rerun verification. If blocked, report the affected IDs and missing evidence. Do not commit or claim completion with unverified criteria, missing integrations or unapproved deviations.
-- Record evidence in `PLAN.md` by criterion ID. Link each dependency to its integration test and each design decision to the relevant code. Label manual review separately from automated checks.
-- Summarise verified/total criteria and integrations, actual suite results and measured line coverage in one line. Link the evidence and list only gaps, deviations or pending work. Never infer plan compliance from a green build alone.
 
 ## Property-based testing and fuzz testing
 

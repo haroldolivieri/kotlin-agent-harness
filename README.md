@@ -4,7 +4,7 @@ A Kotlin/JVM template for AI-assisted development, currently focused on Codex. Y
 
 ## How the harness works
 
-![You approve examples and properties. The LLM writes tests and implements the change. Checks include property-based testing and fuzz testing before a local commit. A blocked commit returns to diagnosis, correction and verification.](docs/kotlin-agent-harness.svg)
+![The user describes a request. The Plan and TDD skills present a plan and scenarios for approval. Codex writes tests, implements the specs and refactors. Verification and staged checks precede the local commit. Failures return to diagnosis and correction.](docs/kotlin-agent-harness.svg)
 
 ## Start here
 
@@ -23,13 +23,13 @@ Open the repository in Codex, review [AGENTS.md](AGENTS.md) and enable the [Stop
 
 ## Plan a feature
 
-> Accept order quantities from 1 to 10 inclusive. Reject invalid orders locally. Send valid orders to the supplier and confirm each only after acceptance. Show me the scenarios before coding.
+> `$plan` Use `order-validation-plan.md` in this worktree as the Markdown brief. Accept order quantities from 1 to 10 inclusive. Reject invalid orders locally. Send valid orders to the supplier and confirm each only after acceptance. Show me the scenarios before coding.
 
 The harness supports Git worktrees by default. Codex creates a worktree from the latest `main` for each feature or fix and reuses it for follow-ups. Linked worktrees share the hook configuration and scanner.
 
-Each worktree has its own Git-ignored `PLAN.md` at the root. Write it yourself or agree on a plan in chat and Codex will save it there. Open the feature worktree in Codex and run `$kotlin-tdd` to review its scenarios. You can do this in separate worktrees without sharing plans or approvals.
+Use the bundled `$plan` skill where available or plan in chat. Each feature gets a Git-ignored `<feature>-plan.md` in its worktree root. The [Kotlin TDD skill](.agents/skills/kotlin-tdd/SKILL.md) uses the same file for scenarios, approval and test evidence. To resume in a new chat, open that worktree and run `$kotlin-tdd`. If several plans exist, name the one to use.
 
-The [Kotlin TDD skill](.agents/skills/kotlin-tdd/SKILL.md) asks for one compact review. For the example above, you might see these rows.
+When the plan is ready, Codex presents the summary and scenarios together for one approval. For the order example, the review might look like this.
 
 | AC | Given | When | Then |
 | --- | --- | --- | --- |
@@ -37,11 +37,13 @@ The [Kotlin TDD skill](.agents/skills/kotlin-tdd/SKILL.md) asks for one compact 
 | AC2 · Integration | Supplier accepts 5 and declines 6 | Submit 5 then 6, and 6 then 5 | Send both quantities once per run and confirm only 5 |
 | AC1 · Integration | Invalid quantity | Submit 0 | Reject locally without contacting the supplier |
 
-After approval, Codex writes the tests, checks the expected failures, implements the plan and refactors. Integration tests exercise the real application path with a controlled substitute for the external service. Changes to agreed behaviour, contracts or design come back for approval.
+After approval, `$kotlin-tdd` writes the tests, confirms the expected failures and links tests to the agreed criteria. Integration tests exercise the real application path with a controlled substitute for the external service.
 
-Before committing, Codex records test references and design decisions in `PLAN.md`. You get a short summary with any gaps. Gradle verifies the build and the tests. Codex reviews whether those tests cover the plan.
+Native Codex continues with the [implementation loop](AGENTS.md#implementation-loop). It implements the specs until tests pass, refactors and reruns verification. Changes to agreed behaviour, contracts or design come back for approval. Before committing locally, Codex compares the implementation with the plan and records the evidence. The skills and agent instructions guide this handoff. Gradle checks the code and tests.
 
 ## Property-based testing and fuzz testing
+
+Both hooks run Gradle’s `check` task. It includes property and fuzz tests written in the unit or integration suite. Gradle does not require either technique or generate tests automatically.
 
 Both JUnit suites include [Kotest Property](https://kotest.io/docs/proptest/property-based-testing.html) and `kotlinx-coroutines-test`. Use `checkAll` inside `runTest` to check a rule across generated inputs. For lightweight fuzz testing, generate bounded malformed inputs and verify the error response. Unexpected exceptions fail the test.
 
