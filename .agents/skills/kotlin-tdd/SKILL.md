@@ -7,9 +7,9 @@ description: Use only when the user explicitly requests Kotlin TDD or $kotlin-td
 
 Work directly from the request or selected plan. Do not invoke `$plan` unless the user also requests it.
 
-Locate the active worktree with `git rev-parse --show-toplevel`. Use the plan selected for this task. When resuming without a filename, check the root for `*-plan.md` and legacy `PLAN.md`. Use the only matching plan if it fits the task. If several match or the scope differs, ask which to use. Never assume another feature’s approval.
+Use the plan selected for this task. When resuming without a filename, look for `*-plan.md` and legacy `PLAN.md` at the repository root. Ignored files persist across branch switches. Reuse a plan only if it matches this task. Ask if the choice is ambiguous. Never reuse another feature’s approval.
 
-If no plan exists, create a descriptive `<feature>-plan.md` from this task’s agreed requirements. Ask for missing requirements. Keep scenarios, approval and evidence in that same file.
+If no plan matches, create a descriptive `<feature>-plan.md` from this task’s agreed requirements. Ask for missing requirements. Keep scenarios, approval and evidence in that same file.
 
 Reconcile this plan with the latest user decisions for this task. Keep the goal, numbered acceptance criteria (AC1, AC2…), agreed contracts, dependencies, integrations, design decisions and exclusions. Omit irrelevant sections and secrets. Flag conflicts and assumptions that change outcomes. Never silently rewrite the plan to fit the code.
 
@@ -28,7 +28,7 @@ Map every criterion to a row and every planned integration or dependency to an i
 
 1. Write approved examples and properties first. Derive assertions independently of the implementation. Link each test to its existing criterion in the plan. Preserve the original criteria.
 2. Run `./gradlew test integrationTest --continue`. Confirm new failures demonstrate missing behaviour. Inspect already passing cases for meaningful coverage. Resolve setup errors separately. If a missing API blocks compilation, add only its signature and a failing stub, then rerun.
-3. Record the observed results. Continue immediately with the [implementation loop](../../../AGENTS.md#implementation-loop) in the same worktree. Native Codex handles Green, refactoring and verification. Stop for a genuine blocker or a change to the approved plan.
+3. Record the observed results. Continue immediately with the [implementation loop](../../../AGENTS.md#implementation-loop) on the same branch. Native Codex handles Green, refactoring and verification. Stop for a genuine blocker or a change to the approved plan.
 
 ## Integration evidence
 
@@ -36,7 +36,7 @@ Exercise each planned dependency through the public operation that uses it. Keep
 
 Assert the agreed exchange and its observable effect, including relevant failure handling. Check that bypassing the dependency or breaking its contract would fail the test. A mock of the integration itself or a dependency declaration alone cannot demonstrate coverage.
 
-Before committing, link each criterion to passing tests and each planned dependency to a passing integration test. Record design decisions with code references separately from automated evidence. Report verified criteria, integrations, suite results and measured coverage. Identify any missing evidence.
+After verification, link each criterion to passing tests and each planned dependency to a passing integration test. Record design decisions with code references separately from automated evidence. Report verified criteria, integrations, suite results and measured coverage. Identify any missing evidence.
 
 ## Property-based testing and fuzz testing
 

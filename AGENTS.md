@@ -13,16 +13,17 @@
 | Testing | Derive examples and properties from agreed behaviour. Keep generated tests bounded and reproducible. |
 | Integrity | Never bypass hooks, weaken tests or relax quality gates. |
 
-## Workspace isolation
+## Working branch
 
-- Start each feature or bug fix in a dedicated worktree on a `feature/` or `fix/` branch from the latest `main`. Reuse it for follow-ups. Never implement directly on `main`.
-- Run `git hook run pre-commit` before development. Keep the worktree until the change is merged or explicitly discarded.
+- Stay in the current checkout. Create a separate Git worktree only if the user explicitly requests one.
+- Reuse the branch for the current task. For a new feature or fix, create a `feature/` or `fix/` branch from the latest `main` in this checkout. Never implement directly on `main`.
+- If switching branches would mix or overwrite unrelated edits, pause and ask how to proceed.
 
 ## Skill selection
 
 - For a direct coding request, implement and verify the change. Skip the planning brief, scenario review and approval prompt.
 - Use each skill only when the user explicitly requests it for the task. Neither skill starts the other. A feature request, bug report or existing plan file does not activate either skill.
-- `$plan` creates or updates a Git-ignored `<feature>-plan.md` at the worktree root. Stop after planning unless the user requests further work.
+- `$plan` creates or updates a Git-ignored `<feature>-plan.md` at the repository root. Stop after planning unless the user requests further work.
 - `$kotlin-tdd` reviews scenarios and writes tests first. When both skills are requested, use the same plan and ask once for approval of the plan and scenarios before coding. Keep approvals specific to the task.
 
 ## Implementation loop
@@ -33,14 +34,15 @@
 
 ## Git
 
-- Commit each completed, verified change locally without further approval. Require passing quality gates.
+- After verification, report the results and leave changes unstaged and uncommitted by default. Commit only when the user explicitly requests or approves a commit and quality gates pass. Approval of a plan or tests does not authorise a commit.
 - Stage only relevant changes, review the staged diff and use Conventional Commits. Keep plans local.
-- Correct in-scope commit failures and recheck after each fix. Stop after two unsuccessful attempts. Report the commit hash and summary.
+- Let Betterleaks scan staged changes at pre-commit. If blocked, stop and report the issue without exposing secrets. Report the commit hash and summary on success. If a fix changes the diff, get approval before committing again.
 - Require explicit approval before amending, rebasing or otherwise rewriting history.
 
 ## Publishing
 
 - Publish through a PR into `main` only with explicit approval. Push the working branch, open or update its PR and share the link. Never push directly to `main`.
+- Let the pre-push hook run Gradle on the committed code. If it blocks a push, report the failure. Never bypass the hook.
 - Summarise verification in the PR using shareable test references. Omit private planning details and local paths. Report CI results and leave the PR open for a human to merge after CI passes.
 - Never merge a PR, enable auto-merge or add a PR to a merge queue, even with approval.
 - Create tags and releases only with explicit approval and only from commits merged into `main`.

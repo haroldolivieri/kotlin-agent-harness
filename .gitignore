@@ -17,6 +17,6 @@ secrets/
 *.jks
 *.keystore
 
-# Worktree-local plans
+# Local plans
 /*-plan.md
 /PLAN.md

@@ -2,9 +2,3 @@
 set -euo pipefail
 git diff --cached --no-ext-diff --no-textconv --no-color --no-renames --src-prefix=a/ --dst-prefix=b/ -- |
   .githooks/betterleaks scan stdin --git-diff
-snapshot=$(mktemp -d)
-trap 'rm -rf -- "$snapshot"' EXIT
-git checkout-index --all --prefix="$snapshot/"
-cd "$snapshot"
-unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
-./gradlew --offline check

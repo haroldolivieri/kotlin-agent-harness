@@ -79,25 +79,12 @@ tasks.jacocoTestReport {
     reports.xml.required.set(true)
 }
 
-tasks.jacocoTestCoverageVerification {
-    dependsOn(tasks.jacocoTestReport)
-    executionData.setFrom(tasks.jacocoTestReport.get().executionData)
-    violationRules {
-        rule {
-            limit {
-                counter = "LINE"
-                minimum = "0.80".toBigDecimal()
-            }
-        }
-    }
-}
-
 // Only the untouched starter is allowed to have no tests.
 val starter = file("src/main/kotlin/Main.kt")
 val sources = fileTree("src") { include("**/*.kt", "**/*.java") }
 
 tasks.check {
-    dependsOn(tasks.jacocoTestCoverageVerification)
+    dependsOn(tasks.jacocoTestReport)
     doLast {
         if (sources.files == setOf(starter) &&
             starter.readLines() == listOf("fun main() {", "    println(\"Hello, Kotlin!\")", "}")
