@@ -1,23 +1,38 @@
 ---
 name: kotlin-tdd
-description: Use for Kotlin features, behaviour changes and bug fixes. Turn acceptance criteria into reviewable examples and properties, then write failing tests before implementation. Skip for discussion, code review and documentation alone.
+description: Use for Kotlin features, behaviour changes and bug fixes. Review a feature plan, get approval and write failing tests before handing off to native Codex. Skip for discussion, code review and documentation alone.
 ---
 
-## Review before editing
+## Plan and review
 
-Map the acceptance criteria to happy paths, failures, boundaries and permutations. Include the reproducing case for a bug fix. Group inputs that share an outcome and preserve every distinct behaviour.
+Locate the active worktree with `git rev-parse --show-toplevel`. Use the plan selected for this task. When resuming without a filename, check the root for `*-plan.md` and legacy `PLAN.md`. Use the only matching plan if it fits the task. If several match or the scope differs, ask which to use. Never assume another feature’s approval.
 
-Default to one short Given / When / Then table, typically 3–5 rows. Use concrete examples. Include a property as a row when it adds coverage, with the generated domain under Given and the invariant under Then. Skip separate lists of criteria, suite details and inapplicable cases.
+If no plan exists, create a descriptive `<feature>-plan.md` from this task’s agreed requirements. Ask for missing requirements. Keep scenarios, approval and evidence in that same file.
 
-Flag only assumptions that change the outcome. For larger requests, review one coherent slice at a time. Expand on request.
+Reconcile this plan with the latest user decisions for this task. Keep the goal, numbered acceptance criteria (AC1, AC2…), agreed contracts, dependencies, integrations, design decisions and exclusions. Omit irrelevant sections and secrets. Flag conflicts and assumptions that change outcomes. Never silently rewrite the plan to fit the code.
 
-**Ask once for explicit approval of the proposed behaviour and wait before writing tests or production code.** On feedback, show only the affected rows. Obtain fresh approval for changed behaviour.
+Show a short plan summary and one compact table, typically 3–5 rows. Group equivalent cases while covering each distinct success, failure, boundary and permutation. Include a reproducing case for fixes. For a property, put the generated domain under Given and the invariant under Then.
 
-## After approval
+| AC | Given | When | Then |
+| --- | --- | --- | --- |
+| AC1 · Unit | Concrete input | Action | Observable outcome |
+| AC2 · Integration | Named dependency and response | Public operation | Observable result or side effect |
 
-1. **Red.** Write the approved examples and properties first. Run the relevant suites with `./gradlew test integrationTest --continue`. Confirm failures reflect missing behaviour. Treat passing cases as existing coverage. Resolve setup errors separately. If a missing API prevents compilation, add only the signature and a failing stub after writing the tests, then rerun.
-2. **Green.** Implement the smallest change for each failing behaviour. Rerun the affected tests until all approved cases pass.
-3. **Refactor.** Simplify while green. Run `./gradlew --offline check` and summarise passing checks in one line. Detail failures, gaps and skipped checks.
+Map every criterion to a row and every planned integration or dependency to an integration row. Include relevant success and failure paths. If a dependency has no clear role, clarify it before approval. For larger plans, review one coherent slice at a time and keep pending criteria visible.
+
+**Ask once to approve the plan and displayed scenarios and start implementation.** Record approval in the plan. Wait before writing tests or production code. Approval of a plan alone does not cover unseen scenarios. For changes to behaviour, contracts or design, review only the affected rows and record renewed approval.
+
+## Write the tests and confirm Red
+
+1. Write approved examples and properties first. Derive assertions independently of the implementation. Link each test to its existing criterion in the plan. Preserve the original criteria.
+2. Run `./gradlew test integrationTest --continue`. Confirm new failures demonstrate missing behaviour. Inspect already passing cases for meaningful coverage. Resolve setup errors separately. If a missing API blocks compilation, add only its signature and a failing stub, then rerun.
+3. Record the observed results. Continue immediately with the [implementation loop](../../../AGENTS.md#implementation-loop) in the same worktree. Native Codex handles Green, refactoring and verification. Stop for a genuine blocker or a change to the approved plan.
+
+## Integration evidence
+
+Exercise each planned dependency through the public operation that uses it. Keep the actual wiring, client or adapter, mapping and business decisions in the test. Use real local collaborators where practical. Substitute only the external boundary with a controlled fake, stub or mock.
+
+Assert the agreed exchange and its observable effect, including relevant failure handling. Check that bypassing the dependency or breaking its contract would fail the test. A mock of the integration itself or a dependency declaration alone cannot demonstrate coverage.
 
 ## Property-based testing and fuzz testing
 

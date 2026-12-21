@@ -4,39 +4,46 @@ A Kotlin/JVM template for AI-assisted development, currently focused on Codex. Y
 
 ## How the harness works
 
-![You approve examples and properties. The LLM writes tests and implements the change. Checks include property-based testing and fuzz testing before a local commit. A blocked commit returns to diagnosis, correction and verification.](docs/kotlin-agent-harness.svg)
+![The user describes a request. The Plan and TDD skills present a plan and scenarios for approval. Codex writes tests, implements the specs and refactors. Verification and staged checks precede the local commit. Failures return to diagnosis and correction.](docs/kotlin-agent-harness.svg)
 
 ## Start here
 
-Create a repository from this template or clone it. Use **JDK 21** and run these commands from the repository root on macOS or Linux, including WSL. The Git hooks support x64 and ARM64 and use Bash, curl and tar.
+Clone the repository and run the following commands from its root. Use **JDK 21**, Git, Bash, curl and tar on macOS or Linux (including WSL), on x64 or ARM64. The Codex Stop hook also needs Python 3.
 
 ```sh
 ./gradlew check run
 .githooks/betterleaks install
 git config --local core.hooksPath .githooks
+git hook run pre-commit
 ```
 
-The first run downloads Gradle and dependencies, checks the starter and prints `Hello, Kotlin!`. The installer verifies [Betterleaks 2.0.3](https://github.com/betterleaks/betterleaks/releases/tag/v2.0.3) and stores it in the shared Git directory. If you already use custom hooks, review your hooks path before changing it.
+The first run needs network access and prints `Hello, Kotlin!`. If you already use custom Git hooks, check your hooks path before changing it. The [Betterleaks installer](.githooks/betterleaks) verifies the pinned 2.0.3 binary and stores it in the shared Git directory. Run this setup once per clone.
 
-Open the repository in Codex. Review [AGENTS.md](AGENTS.md) and enable the [Stop hook](.codex/hooks.json) through `/hooks` with Python 3 installed.
+Open the repository in Codex, review [AGENTS.md](AGENTS.md) and enable the [Stop hook](.codex/hooks.json) through `/hooks`.
 
-## Git worktrees
+## Plan a feature
 
-The harness supports Git worktrees by default. Codex starts each feature or fix in a dedicated worktree based on `main` and reuses it for follow-up changes. Run the setup above once per clone. All linked worktrees share the Git hooks configuration and Betterleaks installation.
+> `$plan` Use `order-validation-plan.md` in this worktree as the Markdown brief. Accept order quantities from 1 to 10 inclusive. Reject invalid orders locally. Send valid orders to the supplier and confirm each only after acceptance. Show me the scenarios before coding.
 
-## Publishing
+The harness supports Git worktrees by default. Codex creates a worktree from the latest `main` for each feature or fix and reuses it for follow-ups. Linked worktrees share the hook configuration and scanner.
 
-With your approval, Codex pushes the working branch, opens or updates its pull request and reports CI results. It never pushes directly to `main`, enables auto-merge or adds a PR to a merge queue.
+Use the bundled `$plan` skill where available or plan in chat. Each feature gets a Git-ignored `<feature>-plan.md` in its worktree root. The [Kotlin TDD skill](.agents/skills/kotlin-tdd/SKILL.md) uses the same file for scenarios, approval and test evidence. To resume in a new chat, open that worktree and run `$kotlin-tdd`. If several plans exist, name the one to use.
 
-**Only a human may merge a pull request**, and only after CI passes. Releases require your approval and use commits already merged into `main`.
+When the plan is ready, Codex presents the summary and scenarios together for one approval. For the order example, the review might look like this.
 
-## Try a feature
+| AC | Given | When | Then |
+| --- | --- | --- | --- |
+| AC1 · Unit | Quantities 0 through 11 | Validate in ascending and descending order | Accept exactly 1–10 in both orders |
+| AC2 · Integration | Supplier accepts 5 and declines 6 | Submit 5 then 6, and 6 then 5 | Send both quantities once per run and confirm only 5 |
+| AC1 · Integration | Invalid quantity | Submit 0 | Reject locally without contacting the supplier |
 
-> Accept order quantities from 1 to 10 inclusive. Reject other values and explain the valid range. Show me the Given/When/Then scenarios before coding.
+After approval, `$kotlin-tdd` writes the tests, confirms the expected failures and links tests to the agreed criteria. Integration tests exercise the real application path with a controlled substitute for the external service.
 
-The [Kotlin TDD skill](.agents/skills/kotlin-tdd/SKILL.md) presents examples and properties for review. Check all ten valid quantities directly. For a text field, agree on a rule such as “inserting a letter between two digits always produces a range error” before generating inputs. After approval, Codex writes unit and integration tests, checks that they fail for the expected reason, then implements and refactors.
+Native Codex continues with the [implementation loop](AGENTS.md#implementation-loop). It implements the specs until tests pass, refactors and reruns verification. Changes to agreed behaviour, contracts or design come back for approval. Before committing locally, Codex compares the implementation with the plan and records the evidence. The skills and agent instructions guide this handoff. Gradle checks the code and tests.
 
 ## Property-based testing and fuzz testing
+
+Both hooks run Gradle’s `check` task. It includes property and fuzz tests written in the unit or integration suite. Gradle does not require either technique or generate tests automatically.
 
 Both JUnit suites include [Kotest Property](https://kotest.io/docs/proptest/property-based-testing.html) and `kotlinx-coroutines-test`. Use `checkAll` inside `runTest` to check a rule across generated inputs. For lightweight fuzz testing, generate bounded malformed inputs and verify the error response. Unexpected exceptions fail the test.
 
@@ -51,13 +58,23 @@ Gradle defaults to **100 iterations** and **seed 42** for local checks and CI. K
 ./gradlew --offline check  # Full verification with cached dependencies
 ```
 
-Gradle treats compiler warnings as errors and runs ktlint and detekt. The untouched [starter](src/main/kotlin/Main.kt) has no tests, so the first check reports that tests and coverage have not run. Once you change the starter or add Kotlin or Java sources, both JUnit suites must run without failures or skips. JaCoCo requires **80% combined line coverage**. See `build/reports/jacoco/test/html/index.html` for missed lines.
+Gradle treats Kotlin compiler warnings as errors and runs [ktlint](.editorconfig) and [detekt](detekt.yml). The unchanged [starter](src/main/kotlin/Main.kt) can pass with no tests or coverage. That check alone does not qualify for an autonomous commit. After you change it or add Kotlin or Java files under `src/`, both JUnit suites must run without failures or skips. JaCoCo requires **80% combined line coverage**. See `build/reports/jacoco/test/html/index.html` for missed lines.
 
-Run `./gradlew check` online when adding the first tests or changing dependencies so the offline checks have everything they need.
+Run `./gradlew check` online when you add your first tests or change dependencies to populate the offline cache.
 
-- **Codex** checks changed build inputs offline at the end of a turn and allows one correction pass. Empty suites never qualify for an autonomous commit.
-- **Git** runs [pre-commit](.githooks/pre-commit) on the staged snapshot. It verifies the scanner checksum, scans added text for credentials, then runs Gradle offline. Betterleaks uses embedded rules with a clean environment and no online validation. macOS also blocks scanner network access at the OS level. Keep secrets outside the repository even when scans pass.
-- **GitHub Actions** runs [CI](.github/workflows/ci.yml) on pushes and pull requests. It scans Git history, validates the Gradle wrapper and runs `./gradlew check`.
+| Check | What it verifies |
+| --- | --- |
+| [Codex Stop hook](.codex/check.py) | Runs Gradle offline when build inputs change. A failed check prompts one retry, then a warning. After a successful check, plan-only edits skip the build. |
+| [Git pre-commit](.githooks/pre-commit) | Verifies the scanner checksum, scans staged additions for credentials and runs Gradle offline on a clean copy of the index. |
+| [GitHub Actions](.github/workflows/ci.yml) | Scans Git history, validates the wrapper and runs Gradle on pushes and pull requests. CI cannot read the local plan. |
+
+Betterleaks uses embedded rules with a clean environment and no online validation. macOS also blocks scanner network access at the OS level. Keep credentials out of files, prompts and logs.
+
+## Publishing
+
+With your approval, Codex pushes the working branch, opens or updates a PR against `main` and reports CI results. The PR summarises the verification without publishing your local plan.
+
+**Only a human may merge**, after CI passes. Codex never pushes directly to `main`, enables auto-merge or queues a PR. This is an agent rule. Configure branch protection separately for server-side enforcement. Tags and releases require explicit approval and a commit already merged into `main`.
 
 ## License
 
