@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+version=2.0.3
+scanner=$(git rev-parse --git-path betterleaks)
+case "$(uname -s)-$(uname -m)" in
+  Darwin-arm64) platform=darwin_arm64; sha=1da6e503b2355f256c781cbaf74ddc9afb92413acf8c6123710b77b7af324474 ;;
+  Darwin-x86_64) platform=darwin_x64; sha=44f29b65d05e2c246322cbe9aa7ee6397719f9e91a3d90155387f716f1a558a5 ;;
+  Linux-aarch64|Linux-arm64) platform=linux_arm64; sha=1f1b00e5a4088d0a931f84ed1e784d78299ad736fcecdf45ac83e201bf0db204 ;;
+  Linux-x86_64) platform=linux_x64; sha=180e4c18aa5f556b4b8e25c900840370bced8b6775105de9b84b20ef7f96b171 ;;
+  *) echo "Use macOS or Linux on ARM64 or x64." >&2; exit 1 ;;
+esac
+
+verify() {
+  local checksum=(sha256sum)
+  if [[ $platform == darwin_* ]]; then checksum=(shasum -a 256); fi
+  printf '%s  %s\n' "$sha" "$1" | "${checksum[@]}" -c - >/dev/null
+}
+
+case "${1:-}" in
+  install)
+    tmp=$(mktemp -d)
+    trap 'rm -rf -- "$tmp"' EXIT
+    url="https://github.com/betterleaks/betterleaks/releases/download/v$version"
+    curl -fsSL "$url/betterleaks_${version}_${platform}.tar.gz" | tar -xzOf - betterleaks > "$tmp/betterleaks"
+    verify "$tmp/betterleaks"
+    install -m 755 "$tmp/betterleaks" "$scanner"
+    ;;
+  scan)
+    shift
+    if [[ ! -x "$scanner" ]] || ! verify "$scanner"; then
+      echo "Run .githooks/betterleaks install to install Betterleaks $version." >&2
+      exit 1
+    fi
+    # Use embedded rules only. Clear inherited settings and disable inline exceptions.
+    runner=(env -i PATH=/usr/bin:/bin LC_ALL=C)
+    if [[ $platform == darwin_* ]]; then
+      runner+=(/usr/bin/sandbox-exec -p '(version 1)(allow default)(deny network*)')
+    fi
+    exec "${runner[@]}" "$scanner" "$@" --redact --no-banner --no-allow-signatures --jobs=1
+    ;;
+  *) echo "Usage: $0 install | scan <arguments>" >&2; exit 1 ;;
+esac

@@ -1,0 +1,27 @@
+# Kotlin engineering principles
+
+| Principle | Rule |
+| --- | --- |
+| Dependencies | Prefer the Kotlin standard library, then Kotlin-first libraries. |
+| Design | Prefer composition, immutable values and pure functions. |
+| Dependency injection | Inject external dependencies explicitly. |
+| State modelling | Use sealed hierarchies for mutually exclusive states and expected failures. |
+| Type safety | Never use `!!`. Match sealed types exhaustively without `else`. |
+| Global state | Never introduce mutable global state. |
+| Coroutines | Use structured concurrency. Inject dispatchers and externally owned scopes. Never use `GlobalScope`. |
+| Secrets | Load credentials from the environment or a secret manager. Never expose them in code, commits, logs, prompts or fixtures. |
+| Integrity | Never bypass hooks, weaken tests or relax quality gates. |
+
+## Development
+
+Follow [kotlin-tdd](.agents/skills/kotlin-tdd/SKILL.md) for every feature, behaviour change and bug fix.
+Obtain explicit approval of the proposed scenarios before writing tests or production code.
+
+## Git
+
+- Commit each completed, verified change locally without further approval.
+- Require passing quality gates and both test suites to run without failures or skips. Empty suites do not qualify.
+- Stage only relevant changes, review the staged diff and use Conventional Commits.
+- Correct in-scope commit failures automatically. Recheck after each fix. Stop after two unsuccessful attempts.
+- Report the commit hash and summary.
+- Require explicit approval before pushing, publishing, amending, rebasing or otherwise rewriting history.
