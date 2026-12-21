@@ -31,4 +31,11 @@ Obtain explicit approval of the proposed scenarios before writing tests or produ
 - Stage only relevant changes, review the staged diff and use Conventional Commits.
 - Correct in-scope commit failures automatically. Recheck after each fix. Stop after two unsuccessful attempts.
 - Report the commit hash and summary.
-- Require explicit approval before pushing, publishing, amending, rebasing or otherwise rewriting history.
+- Require explicit approval before amending, rebasing or otherwise rewriting history.
+
+## Publishing
+
+- Publish every change through a pull request into `main`. Never push directly to `main`.
+- With explicit approval to publish, push the working branch and open or update its pull request. Share the PR link.
+- Wait for CI to pass and obtain explicit approval before merging. Publishing a PR does not authorise a merge or release.
+- Create tags and releases only with explicit approval and only from commits merged into `main`.

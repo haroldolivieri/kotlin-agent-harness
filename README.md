@@ -1,6 +1,6 @@
 # Kotlin Agent Harness
 
-A Kotlin/JVM template for AI-assisted development, currently focused on Codex. You approve the requirements and expected behaviour. Codex writes the tests, implements the change, runs deterministic checks and commits locally. You decide when to publish.
+A Kotlin/JVM template for AI-assisted development, currently focused on Codex. You approve the requirements and expected behaviour. Codex writes the tests, implements the change, runs deterministic checks and commits locally. You decide when to open a pull request.
 
 ## How the harness works
 
@@ -23,6 +23,10 @@ Open the repository in Codex. Review [AGENTS.md](AGENTS.md) and enable the [Stop
 ## Git worktrees
 
 The harness supports Git worktrees by default. Codex starts each feature or fix in a dedicated worktree based on `main` and reuses it for follow-up changes. Run the setup above once per clone. All linked worktrees share the Git hooks configuration and Betterleaks installation.
+
+## Publishing
+
+Every change goes through a pull request. With your approval, Codex pushes the working branch and opens or updates its pull request against `main`. Codex never pushes directly to `main`. Merging requires passing CI and your approval. Releases require your approval and use commits already merged into `main`.
 
 ## Try a feature
 
