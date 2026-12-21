@@ -5,28 +5,19 @@ description: Use for Kotlin features, behaviour changes and bug fixes. Turn acce
 
 ## Review before editing
 
-1. Number the acceptance criteria. Propose testable wording for gaps and mark assumptions. Ask for decisions where the expected result is unclear.
-2. Present one row per scenario in chat. Use concrete inputs and observable outcomes.
+Map the acceptance criteria to happy paths, failures, boundaries and permutations. Include the reproducing case for a bug fix. Group inputs that share an outcome and preserve every distinct behaviour.
 
-| Criterion | Suite | Scenario | Given | When | Then |
-| --- | --- | --- | --- | --- | --- |
-| AC1 | Unit or integration | Happy path, error or edge case | Initial conditions | Action | Expected result |
+Default to one short Given / When / Then table, typically 3–5 rows. Use concrete examples. Include a property as a row when it adds coverage, with the generated domain under Given and the invariant under Then. Skip separate lists of criteria, suite details and inapplicable cases.
 
-For each criterion cover every distinct happy path. Check failure modes, boundaries and permutations. Briefly explain any inapplicable category. For fixes, include a regression case that reproduces the defect.
+Flag only assumptions that change the outcome. For larger requests, review one coherent slice at a time. Expand on request.
 
-3. Propose properties alongside the examples. State what must hold for every generated input and how to check it independently. Mark inferred rules as assumptions. If examples exhaust the domain or no meaningful property applies, explain why.
-
-| Criterion | Suite | Property | Input domain | Expected behaviour |
-| --- | --- | --- | --- | --- |
-| AC1 | Unit or integration | Invariant | Values to generate, bounds and exclusions | Observable result for every case |
-
-**Stop here and request explicit approval of the examples and proposed properties together.** Wait before editing tests or production code. Revise the tables on feedback. If behaviour changes later, get approval again for the affected cases.
+**Ask once for explicit approval of the proposed behaviour and wait before writing tests or production code.** On feedback, show only the affected rows. Obtain fresh approval for changed behaviour.
 
 ## After approval
 
 1. **Red.** Write the approved examples and properties first. Run the relevant suites with `./gradlew test integrationTest --continue`. Confirm failures reflect missing behaviour. Treat passing cases as existing coverage. Resolve setup errors separately. If a missing API prevents compilation, add only the signature and a failing stub after writing the tests, then rerun.
 2. **Green.** Implement the smallest change for each failing behaviour. Rerun the affected tests until all approved cases pass.
-3. **Refactor.** Simplify while green. Run `./gradlew --offline check` and report results by criterion, including gaps and skipped checks.
+3. **Refactor.** Simplify while green. Run `./gradlew --offline check` and summarise passing checks in one line. Detail failures, gaps and skipped checks.
 
 ## Property-based testing and fuzz testing
 
